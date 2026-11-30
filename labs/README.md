@@ -73,6 +73,19 @@ python -m labs.chroma_demo
 | `fc_agent.py` | `run_agent`：多轮工具循环、串行调用、异常兜底、`executor` 注入 |
 | `fc_rag.py` | 把本地检索包成工具（`search_knowledge`）+ `ask_forced` 强制检索 |
 | `fc_select.py` | 5 工具选择实验：description / 前缀命名 / 工具集裁剪的对比 |
+| `multi_tool.py` | 5 个工具注册表 + CLI 成品：检索 / 时间 / 计算器混用 |
+
+## 第 9 周 · LangGraph
+
+| 文件 | 说明 |
+|---|---|
+| `lg_basic.py` | 最小三节点图：状态流转、`operator.add` reducer、`stream` 增量 |
+| `lg_branch.py` | `router` → `kb` / `chat`，用条件边取代 if |
+| `lg_loop.py` | 两节点自环：`llm` ↔ `tools`，轮数靠 state 里的 `turns` 自增 |
+| `lg_agent.py` | 工具循环 + `recursion_limit` 兜底，四问验收 |
+| `lg_multi.py` | 四节点五边：分支与循环合并到一张图（Day3/Day4） |
+| `lg_kbtool.py` | 把本地检索包成工具，由模型决定查不查、查什么（Day5） |
+| `research_v1.py` | **周末项目**：自动研究助手 V1，`plan` → `search_one` 自环 → `write`，报告落 `D:\workbuddy_data\notes` |
 
 ---
 

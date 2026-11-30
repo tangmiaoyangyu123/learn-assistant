@@ -19,12 +19,20 @@ def node_b(state: State):
     return {"text": state["text"] + "-b", "steps": ["b"]}
 
 
+def node_c(state: State):
+    print("  [c] 收到:", dict(state))
+    # 只返回 text：不返回的键不进 reducer，所以 steps 停在 ['a', 'b']
+    return {"text": state["text"] + "-c"}
+
+
 graph = StateGraph(State)
 graph.add_node("a", node_a)
 graph.add_node("b", node_b)
+graph.add_node("c", node_c)
 graph.add_edge(START, "a")
 graph.add_edge("a", "b")
-graph.add_edge("b", END)
+graph.add_edge("b", "c")
+graph.add_edge("c", END)
 
 app = graph.compile()
 
