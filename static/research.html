@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>研究助手</title>
+<style>
+  body { font: 15px/1.7 system-ui, "Microsoft YaHei", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; }
+  #bar { display: flex; gap: 8px; }
+  #topic { flex: 1; padding: 8px 10px; font-size: 15px; }
+  button { padding: 8px 18px; }
+  #steps { margin: 18px 0; padding-left: 0; list-style: none; color: #555; }
+  #steps li { padding: 3px 0; }
+  #steps li.done::before { content: "✓ "; color: #2a7; }
+  #report { white-space: pre-wrap; background: #f6f7f9; padding: 16px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<h2>自动研究助手</h2>
+
+<div id="bar">
+  <input id="topic" placeholder="输入一个主题，例如：LangGraph 怎么用" value="">
+  <button id="go">开始</button>
+</div>
+
+<ol id="steps"></ol>
+<div id="report"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+$("go").onclick = async () => {
+  const topic = $("topic").value.trim();
+  if (!topic) return;
+
+  $("steps").innerHTML = "";
+  $("report").style.display = "none";
+  $("go").disabled = true;
+
+  const res = await fetch("/research/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ topic }),
+  });
+
+  // ① 拿流的读取器，不是 res.json()
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+
+    // ② stream:true 必须给，否则汉字被包边界切开会出现 �
+    buf += dec.decode(value, { stream: true });
+
+    // ③ 按空行切块；最后一段可能不完整，留着下次拼
+    const parts = buf.split("\n\n");
+    buf = parts.pop();
+
+    for (const block of parts) {
+      // ④ 逐行解析，不能整块 startsWith("data: ")
+      let ev = "message", data = "";
+      for (const line of block.split("\n")) {
+        if (line.startsWith("event: ")) ev = line.slice(7).trim();
+        else if (line.startsWith("data: ")) data += line.slice(6);
+      }
+      if (!data) continue;
+      const obj = JSON.parse(data);
+
+      if (ev === "step") addStep(obj);
+      else if (ev === "done") {
+        $("report").textContent = obj.report;
+        $("report").style.display = "block";
+      } else if (ev === "error") {
+        addStep({ label: "出错了：" + obj.message }, true);
+      }
+    }
+  }
+  $("go").disabled = false;
+};
+
+function addStep(o, isErr) {
+  const li = document.createElement("li");
+  li.textContent = o.label;
+  if (!isErr) li.className = "done";
+  $("steps").appendChild(li);
+}
+</script>
+</body>
+</html>
