@@ -19,7 +19,7 @@ load_dotenv()
 N_SUB = 3
 MAX_NOTES_PER_Q = 3
 PAGE_HEADER = re.compile(r"^\s*-\s*\d+\s*-\s*")   # 去掉 "- 18 - " 这类页眉
-NOTES_DIR = Path(r"D:\workbuddy_data\notes")
+NOTES_DIR = NOTES_DIR = Path(os.getenv("NOTES_DIR") or "./notes")
 SOURCE = "web"
 KEY = os.getenv("TAVILY_API_KEY")
 

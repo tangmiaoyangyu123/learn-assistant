@@ -1,6 +1,6 @@
-# 第4周周末项目所需依赖（Python 3.10+）
 openai>=1.0
 python-dotenv
+requests
 pypdf
 chromadb>=1.5
 onnxruntime
@@ -10,3 +10,5 @@ gradio>=5.0
 fastapi
 uvicorn
 python-multipart
+langgraph>=1.0
+langchain-openai>=1.0

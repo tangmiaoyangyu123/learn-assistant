@@ -23,7 +23,7 @@ COPY . .
 ENV PYTHONUNBUFFERED=1
 
 # ⑦ 声明端口（给人看，真正映射靠 compose 的 ports）
-EXPOSE 8000
+EXPOSE 8011
 
 # ⑧ 启动命令：uvicorn 跑 api_rag 里的 app
-CMD ["python", "-m", "uvicorn", "api_rag:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "api_research:api", "--host", "0.0.0.0", "--port", "8011"]
