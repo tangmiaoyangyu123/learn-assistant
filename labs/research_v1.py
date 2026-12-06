@@ -31,7 +31,11 @@ llm = ChatOpenAI(
 )
 
 SYS_PLAN = ('你是检索规划器。把用户给的主题拆成 3 个来自不同角度的检索短句，'
-            '例如：适用范围 / 具体标准 / 申请流程或例外。每句不超过 15 字。'
+            '例如：适用范围 / 具体标准 / 申请流程或例外。每句不超过 20 字。'
+            '每个短句必须保留主题里的专有名词和限定词（机构名、产品名、技术名、年份、编程语言），'
+            '不能替换成「适用场景」「主流方案」「选型」这类脱离主题就看不懂的泛词。'
+            '反例：主题是「Python 数据可视化库怎么选」时，不要输出「适用场景对比」，'
+            '要输出「Python 数据可视化库适用场景」。'
             '只输出 JSON 数组，不要解释、不要代码围栏。')
 
 SYS_WRITE = ('你是资料整理助手。只根据给定的资料片段写报告。'
@@ -163,6 +167,22 @@ def local_search(q, n=5):
         })
     return notes
 
+def keep_topic(topic: str, sub: str) -> str:
+    """子问题丢了主题里的英文/数字限定词时，把主题拼回去兜底。
+
+    prompt 约束不可靠（模型仍可能输出「适用场景对比」这种泛词），
+    这里做一层代码检查：主题里出现的英文词和年份，必须能在子问题里找到，
+    找不到就说明限定词被丢了，直接把主题拼到前面。
+    """
+    keys = re.findall(r"[A-Za-z][A-Za-z0-9\.\+#]*|\d{4}", topic)
+    if not keys:                       # 纯中文主题（如「安庆师范大学…」）交给 prompt
+        return sub
+    low = sub.lower()
+    if all(k.lower() in low for k in keys):
+        return sub
+    return f"{topic} {sub}"
+
+
 def plan(state: ResearchState):
     r = llm.invoke([("system", SYS_PLAN), ("user", state["topic"])])
     try:
@@ -173,6 +193,7 @@ def plan(state: ResearchState):
         subs = [state["topic"]]
 
     subs = [str(s) for s in subs][:N_SUB]
+    subs = [keep_topic(state["topic"], s) for s in subs]
     print(f" [plan] 拆出 {len(subs)} 个问题： {subs}")
     return {"sub_questions": subs, "idx": 0}
 
