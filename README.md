@@ -145,7 +145,7 @@ Docker 方式的数据持久化靠三个 bind mount，删容器不丢数据：
 
 ### 测试
 
-边界测试的过程与结果见 [TESTING.md](TESTING.md)：路径穿越、假 PDF、空文件、
+边界测试的过程与结果见 [TESTING.md](docs/TESTING.md)：路径穿越、假 PDF、空文件、
 字段约束（超长 / 空 / `top_k` 越界）、删除不存在的文件、两路流式并发。
 
 ### 已知边界
@@ -173,7 +173,7 @@ Docker 方式的数据持久化靠三个 bind mount，删容器不丢数据：
 | `static/index.html` | 前端（原生 HTML/CSS/JS，单文件） |
 | `Dockerfile` / `docker-compose.yml` | 容器化与编排 |
 | `.env.example` | 环境变量模板，复制成 `.env` 后填 key |
-| `TESTING.md` | 边界测试记录 |
+| `docs/TESTING.md` | 边界测试记录 |
 | `labs/` | 第 1-7 周各天练习脚本，非项目本体（见 [labs/README.md](labs/README.md)） |
 
 ---

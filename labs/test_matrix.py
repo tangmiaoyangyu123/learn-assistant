@@ -1,6 +1,6 @@
 import time
 
-from labs.research_v1 import app
+from research_graph import app
 
 
 TOPICS = [

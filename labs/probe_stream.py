@@ -4,7 +4,7 @@ import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-from labs.research_v1 import app
+from research_graph import app
 
 INIT = {
     "topic": "LangGraph 怎么用",

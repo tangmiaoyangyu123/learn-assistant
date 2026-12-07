@@ -1,31 +1,26 @@
+# 密钥与本地配置（绝不能进仓库）
 .env
-__pycache__/
-chat_history.json
 .idea/
-chroma_db/
-test_doc.txt
-test.pdf
-models/
 .gradio/
+
+# Python 缓存
+__pycache__/
+
+# 运行时数据（可以重新生成）
+chroma_db/
+uploads/
+notes/
+chat_history.json
 *.db
 
-# 媒体文件：演示视频几百 MB，进 git 会让每次 clone 都变慢，而且一旦提交
-# 就永久留在历史里，删不掉（即使后来 git rm，旧提交里仍有）
+# 大文件（模型、测试文档、视频）
+models/
+test.pdf
+test_doc.txt
 *.mp4
 *.mov
 *.avi
 *.mkv
 
-#.gitifnore 作为git的禁止相传名单，列在里面的文件，git一律无视，永远不会传到GitHub
-#为什么今天必须要有：你马上要把整个项目传上 GitHub——如果
-#.env（里面有你的 API Key）跟着传上去，全世界都能看到你
-#的 Key，别人拿它刷模型，烧你的钱。.gitignore 就是那道闸门。
-
-
-
-#.env API Key 保命，最重要的一行，作为存放API的
-#——pycache——/ Python 生成的缓存文件夹 垃圾文件，没必要传
-#chat_history.json 私人数据，没必要公开
-# ����ʱ����
-notes/
+# 临时打包
 deploy.tar.gz

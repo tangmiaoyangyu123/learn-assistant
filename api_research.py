@@ -2,7 +2,7 @@ import asyncio, json, time
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse, FileResponse
 from pydantic import BaseModel, Field
-from labs.research_v1 import app  as graph
+from research_graph import app as graph
 
 api = FastAPI(title="研究助手")
 
