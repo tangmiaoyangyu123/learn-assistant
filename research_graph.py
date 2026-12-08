@@ -6,6 +6,7 @@ import time
 import requests
 from pathlib import Path
 from typing import TypedDict, Annotated, Literal
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
@@ -19,7 +20,7 @@ load_dotenv()
 N_SUB = 3
 MAX_NOTES_PER_Q = 3
 PAGE_HEADER = re.compile(r"^\s*-\s*\d+\s*-\s*")   # 去掉 "- 18 - " 这类页眉
-NOTES_DIR = NOTES_DIR = Path(os.getenv("NOTES_DIR") or "./notes")
+NOTES_DIR = Path(os.getenv("NOTES_DIR") or "./notes")
 SOURCE = "web"
 KEY = os.getenv("TAVILY_API_KEY")
 
@@ -102,6 +103,34 @@ def clip(text: str, limit: int = 600) -> str:
     return head.strip()
 
 
+TAIL_SEP = re.compile(r"[\s|｜\-—–:：,，、]+$")   # 标题尾部的分隔符，如 "xxx | " "xxx - "
+CUT_AT = " 　|｜、，,：:・-—"                      # 允许断开的字符，找最靠右的一个
+
+
+def short_source(src: str, title_max: int = 28) -> str:
+    """把 "标题 · https://很长的/百分号编码路径" 压成 "标题 · 域名"。
+
+    前端用 textContent 直接显示纯文本，不解析 Markdown，
+    所以 URL 越长越难看，只留域名足够让读者判断来源。
+    """
+    title, sep, url = src.rpartition(" · ")
+    if not sep:                       # 本地笔记的 "第 3 页" 没有 · ，原样返回
+        return src
+
+    title = TAIL_SEP.sub("", title.strip())   # 先去掉 "标题 | " 这种尾巴
+    if len(title) > title_max:
+        title = title[:title_max]
+        cut = max(title.rfind(c) for c in CUT_AT)
+        if cut >= title_max * 0.6:            # 断点太靠前就宁可硬切
+            title = title[:cut]
+        title = TAIL_SEP.sub("", title) + "…"
+
+    if "://" not in url:
+        url = "http://" + url
+    host = urlparse(url).netloc or url
+    return f"{title} · {host}"
+
+
 def add_references(report: str, notes: list) -> str:
     """在报告末尾追加「## 参考来源」，只列正文真正引用到的编号。"""
     used = sorted({int(x) for x in re.findall(r"\[(\d+)\]", report)})
@@ -111,7 +140,7 @@ def add_references(report: str, notes: list) -> str:
     lines = []
     for i in used:
         if 1 <= i <= len(notes):
-            lines.append(f"[{i}] {notes[i - 1]['source']}")
+            lines.append(f"[{i}] {short_source(notes[i - 1]['source'])}")
         else:
             print(f"  [ref] 警告：正文引用了不存在的编号 [{i}]（共 {len(notes)} 条）")
             lines.append(f"[{i}] （编号越界）")
